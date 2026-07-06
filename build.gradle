@@ -1,6 +1,10 @@
+import com.vanniktech.maven.publish.JavaLibrary
+import com.vanniktech.maven.publish.JavadocJar
+
 plugins {
     id 'java-library'
-    id 'maven-publish'
+    // Handles Central Portal upload + GPG signing + sources/javadoc jars.
+    id 'com.vanniktech.maven.publish' version '0.30.0'
 }
 
 group = 'com.invoance'
@@ -10,8 +14,9 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
     }
-    withJavadocJar()
-    withSourcesJar()
+    // NOTE: the maven-publish (Vanniktech) plugin adds the sources + javadoc
+    // jars itself (see the JavaLibrary config below), so we do NOT call
+    // withSourcesJar()/withJavadocJar() here — that would duplicate them.
 }
 
 repositories {
@@ -44,35 +49,43 @@ javadoc {
     options.addStringOption('Xdoclint:none', '-quiet')
 }
 
-publishing {
-    publications {
-        maven(MavenPublication) {
-            from components.java
-            artifactId = 'invoance'
+mavenPublishing {
+    // Java library with a real javadoc jar + sources jar.
+    configure(new JavaLibrary(new JavadocJar.Javadoc(), true))
 
-            pom {
-                name = 'invoance'
-                description = 'Official Java SDK for the Invoance compliance API'
-                url = 'https://invoance.com'
+    // Publish to the Sonatype Central Portal (central.sonatype.com).
+    // Credentials come from ORG_GRADLE_PROJECT_mavenCentralUsername /
+    // ORG_GRADLE_PROJECT_mavenCentralPassword (set in the release workflow).
+    publishToMavenCentral()
 
-                licenses {
-                    license {
-                        name = 'MIT License'
-                        url = 'https://opensource.org/licenses/MIT'
-                    }
-                }
-                developers {
-                    developer {
-                        name = 'Invoance, Inc.'
-                        email = 'sdk@invoance.com'
-                    }
-                }
-                scm {
-                    connection = 'scm:git:https://github.com/Invoance/invoance-java.git'
-                    developerConnection = 'scm:git:git@github.com:Invoance/invoance-java.git'
-                    url = 'https://github.com/Invoance/invoance-java'
-                }
+    // Sign every artifact. Key + passphrase come from
+    // ORG_GRADLE_PROJECT_signingInMemoryKey / ...KeyPassword.
+    signAllPublications()
+
+    coordinates('com.invoance', 'invoance', '0.1.0')
+
+    pom {
+        name = 'invoance'
+        description = 'Official Java SDK for the Invoance compliance API'
+        url = 'https://invoance.com'
+
+        licenses {
+            license {
+                name = 'MIT License'
+                url = 'https://opensource.org/licenses/MIT'
             }
+        }
+        developers {
+            developer {
+                id = 'invoance'
+                name = 'Invoance, Inc.'
+                email = 'sdk@invoance.com'
+            }
+        }
+        scm {
+            connection = 'scm:git:https://github.com/Invoance/invoance-java.git'
+            developerConnection = 'scm:git:git@github.com:Invoance/invoance-java.git'
+            url = 'https://github.com/Invoance/invoance-java'
         }
     }
 }
