@@ -1,5 +1,6 @@
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SonatypeHost
 
 plugins {
     id 'java-library'
@@ -53,10 +54,12 @@ mavenPublishing {
     // Java library with a real javadoc jar + sources jar.
     configure(new JavaLibrary(new JavadocJar.Javadoc(), true))
 
-    // Publish to the Sonatype Central Portal (central.sonatype.com).
+    // Publish to the Sonatype Central Portal (central.sonatype.com) — NOT the
+    // legacy OSSRH Nexus. The no-arg default targets the old host, which fails
+    // with "Cannot get stagingProfiles (402)" for a Central Portal account.
     // Credentials come from ORG_GRADLE_PROJECT_mavenCentralUsername /
     // ORG_GRADLE_PROJECT_mavenCentralPassword (set in the release workflow).
-    publishToMavenCentral()
+    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
 
     // Sign every artifact. Key + passphrase come from
     // ORG_GRADLE_PROJECT_signingInMemoryKey / ...KeyPassword.
