@@ -1,0 +1,82 @@
+# Auto-publish to Maven Central (Sonatype Central Portal) when a tag matching
+# `v*` is pushed. This is the most involved of the SDK registries: artifacts
+# must be GPG-signed and the namespace must be verified first.
+#
+# ─── PREREQUISITES (do these once, before the first tag) ─────────────────────
+#
+# 1. VERIFY THE NAMESPACE at https://central.sonatype.com/ :
+#      - `com.invoance`  → verify by adding a DNS TXT record on invoance.com, OR
+#      - switch group to `io.github.invoance` → verified via a GitHub check
+#        (zero DNS; change `group` in build.gradle if you go this route).
+#
+# 2. WIRE build.gradle for publishing + signing. The current build.gradle has
+#    `maven-publish` + POM metadata but NO signing and NO Central Portal target.
+#    Recommended: add the Vanniktech plugin, which handles Central Portal upload,
+#    signing, and javadoc/sources jars:
+#        plugins { id 'com.vanniktech.maven.publish' version '0.29.0' }
+#        mavenPublishing {
+#          publishToMavenCentral(com.vanniktech.maven.publish.SonatypeHost.CENTRAL_PORTAL)
+#          signAllPublications()
+#          // coordinates(), pom { ... }  (name, description, licenses, scm, developers)
+#        }
+#    (This workflow calls its `publishAndReleaseToMavenCentral` task.)
+#
+# 3. ADD REPO SECRETS (Settings → Secrets → Actions):
+#      MAVEN_CENTRAL_USERNAME  – Central Portal token username
+#      MAVEN_CENTRAL_PASSWORD  – Central Portal token password
+#      SIGNING_KEY             – ASCII-armored GPG private key (full block)
+#      SIGNING_PASSWORD        – that key's passphrase
+#
+# ─── RELEASE ─────────────────────────────────────────────────────────────────
+#   1. Bump `version` in build.gradle, update CHANGELOG.md, commit, push.
+#   2. git tag v0.1.0 -m "0.1.0" && git push origin v0.1.0
+
+name: Release to Maven Central
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write        # to create the GitHub Release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Verify tag matches build.gradle version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(grep -oE "^version = '[^']+'" build.gradle | sed -E "s/version = '([^']+)'/\1/")
+          if [ "$TAG" != "$PKG" ]; then
+            echo "ERROR: tag $GITHUB_REF_NAME does not match build.gradle version $PKG" >&2
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME matches build.gradle version $PKG"
+
+      - run: ./gradlew build
+
+      - name: Publish to Maven Central
+        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            See [CHANGELOG](CHANGELOG.md) for details.
+
+            Published to Maven Central as `com.invoance:invoance`.
