@@ -73,6 +73,11 @@ public final class Http {
         return Json.convert(resp, type);
     }
 
+    public <T> T patch(String path, Map<String, Object> body, Class<T> type) {
+        Map<String, Object> resp = patchMap(path, body);
+        return Json.convert(resp, type);
+    }
+
     public <T> T delete(String path, Class<T> type) {
         Map<String, Object> resp = deleteMap(path);
         return Json.convert(resp, type);
@@ -101,6 +106,14 @@ public final class Http {
         RequestContext rc = new RequestContext("PUT", path);
         HttpRequest req = baseRequest(buildUri(path, null), rc)
                 .PUT(bodyPublisher(body))
+                .build();
+        return handle(send(req, rc), rc);
+    }
+
+    public Map<String, Object> patchMap(String path, Map<String, Object> body) {
+        RequestContext rc = new RequestContext("PATCH", path);
+        HttpRequest req = baseRequest(buildUri(path, null), rc)
+                .method("PATCH", bodyPublisher(body))
                 .build();
         return handle(send(req, rc), rc);
     }

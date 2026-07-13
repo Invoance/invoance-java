@@ -99,7 +99,17 @@ if (!result.isValid()) {
 }
 ```
 
-`validate()` probes `GET /v1/events?limit=1`, never throws, and returns a `ValidationResult`.
+`validate()` probes `GET /v1/me` (which requires no scopes, so any live key
+passes), never throws, and returns a `ValidationResult`.
+
+For the full introspection payload — organization, tenant, key scopes, and
+rate limits — call `client.me()`, which returns the raw decoded JSON as a
+`Map<String, Object>` and throws on failure:
+
+```java
+Map<String, Object> me = client.me();
+System.out.println(me.get("organization"));
+```
 
 ## Configuration
 

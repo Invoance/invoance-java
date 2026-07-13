@@ -11,6 +11,8 @@ import com.invoance.param.CreateAuditStreamParams;
 import com.invoance.param.CreatePortalSessionParams;
 import com.invoance.param.IngestAuditEventParams;
 import com.invoance.param.ListAuditEventsParams;
+import com.invoance.param.ListAuditOrgsParams;
+import com.invoance.param.UpdateAuditOrgParams;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -152,8 +154,42 @@ public final class Audit {
             return t.postMap("/audit/orgs", body, null);
         }
 
+        /** GET /audit/orgs — archived orgs are excluded unless {@code includeArchived(true)}. */
         public Map<String, Object> list() {
-            return t.getMap("/audit/orgs", null);
+            return list(ListAuditOrgsParams.builder().build());
+        }
+
+        /** GET /audit/orgs — archived orgs are excluded unless {@code includeArchived(true)}. */
+        public Map<String, Object> list(ListAuditOrgsParams params) {
+            Map<String, Object> q = new LinkedHashMap<>();
+            q.put("include_archived", params.includeArchived);
+            return t.getMap("/audit/orgs", q);
+        }
+
+        /** PATCH /audit/orgs/:id — rename an org ({@code clearName()} sends {@code "name": null}). */
+        public Map<String, Object> update(String organizationId, UpdateAuditOrgParams params) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            if (params.clearName) {
+                body.put("name", null);
+            } else if (params.name != null) {
+                body.put("name", params.name);
+            }
+            return t.patchMap("/audit/orgs/" + organizationId, body);
+        }
+
+        /** POST /audit/orgs/:id/archive — idempotent; freezes new activity, history stays verifiable. */
+        public Map<String, Object> archive(String organizationId) {
+            return t.postMap("/audit/orgs/" + organizationId + "/archive", null, null);
+        }
+
+        /** POST /audit/orgs/:id/unarchive — idempotent. */
+        public Map<String, Object> unarchive(String organizationId) {
+            return t.postMap("/audit/orgs/" + organizationId + "/unarchive", null, null);
+        }
+
+        /** DELETE /audit/orgs/:id — only when nothing signed would be destroyed (409 otherwise). */
+        public Map<String, Object> delete(String organizationId) {
+            return t.deleteMap("/audit/orgs/" + organizationId);
         }
 
         public Map<String, Object> integrity(String organizationId) {
