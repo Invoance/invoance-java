@@ -10,7 +10,7 @@ Gradle:
 
 ```groovy
 dependencies {
-    implementation 'com.invoance:invoance:0.1.0'
+    implementation 'com.invoance:invoance:0.2.0'
 }
 ```
 
@@ -20,7 +20,7 @@ Maven:
 <dependency>
   <groupId>com.invoance</groupId>
   <artifactId>invoance</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
@@ -502,8 +502,8 @@ consistent with the key embedded in the event.
 See the `examples/` directory. Each is a standalone `main` class. Run them with the SDK on the classpath, e.g. after `./gradlew build`:
 
 ```bash
-javac -cp "build/libs/invoance-0.1.0.jar:<jackson jars>" examples/Quickstart.java
-java  -cp ".:build/libs/invoance-0.1.0.jar:<jackson jars>" Quickstart
+javac -cp "build/libs/invoance-0.2.0.jar:<jackson jars>" examples/Quickstart.java
+java  -cp ".:build/libs/invoance-0.2.0.jar:<jackson jars>" Quickstart
 ```
 
 ## License
