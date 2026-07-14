@@ -11,8 +11,8 @@ import java.util.Map;
  * <pre>
  *   export INVOANCE_API_KEY=invoance_live_...
  *   ./gradlew build
- *   javac -cp "build/libs/invoance-0.1.0.jar" examples/Quickstart.java -d /tmp/ex
- *   java  -cp "/tmp/ex:build/libs/invoance-0.1.0.jar:$(gradle deps...)" Quickstart
+ *   javac -cp "build/libs/invoance-0.2.0.jar" examples/Quickstart.java -d /tmp/ex
+ *   java  -cp "/tmp/ex:build/libs/invoance-0.2.0.jar:$(gradle deps...)" Quickstart
  * </pre>
  */
 public class Quickstart {

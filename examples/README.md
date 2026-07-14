@@ -14,10 +14,10 @@ way to assemble the classpath is to let Gradle print it:
 ```bash
 CP=$(./gradlew -q printRuntimeClasspath 2>/dev/null || true)
 # Or point at your local Maven/Gradle cache jars for jackson-databind,
-# jackson-core, and jackson-annotations, plus build/libs/invoance-0.1.0.jar.
+# jackson-core, and jackson-annotations, plus build/libs/invoance-0.2.0.jar.
 
-javac -cp "build/libs/invoance-0.1.0.jar:$CP" -d /tmp/inv-ex examples/Quickstart.java
-java  -cp "/tmp/inv-ex:build/libs/invoance-0.1.0.jar:$CP" Quickstart
+javac -cp "build/libs/invoance-0.2.0.jar:$CP" -d /tmp/inv-ex examples/Quickstart.java
+java  -cp "/tmp/inv-ex:build/libs/invoance-0.2.0.jar:$CP" Quickstart
 ```
 
 All examples read `INVOANCE_API_KEY` (and optionally `INVOANCE_BASE_URL`) from
