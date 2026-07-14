@@ -65,7 +65,10 @@ mavenPublishing {
     // ORG_GRADLE_PROJECT_signingInMemoryKey / ...KeyPassword.
     signAllPublications()
 
-    coordinates('com.invoance', 'invoance', '0.1.0')
+    // Version MUST come from the project-level `version` above — the release
+    // workflow's tag guard only checks that line, so a literal here can drift
+    // and publish under the wrong coordinate (this bit us on v0.2.0).
+    coordinates('com.invoance', 'invoance', project.version.toString())
 
     pom {
         name = 'invoance'
