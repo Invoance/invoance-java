@@ -51,15 +51,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Verify tag matches build.gradle version
+      - name: Verify tag matches build.gradle version and Version.java
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           PKG=$(grep -oE "^version = '[^']+'" build.gradle | sed -E "s/version = '([^']+)'/\1/")
+          CONST=$(grep -oE 'SDK_VERSION = "[^"]+"' src/main/java/com/invoance/Version.java | sed -E 's/SDK_VERSION = "([^"]+)"/\1/')
           if [ "$TAG" != "$PKG" ]; then
             echo "ERROR: tag $GITHUB_REF_NAME does not match build.gradle version $PKG" >&2
             exit 1
           fi
-          echo "Tag $GITHUB_REF_NAME matches build.gradle version $PKG"
+          if [ "$TAG" != "$CONST" ]; then
+            echo "ERROR: tag $GITHUB_REF_NAME does not match Version.java SDK_VERSION $CONST" >&2
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME matches build.gradle ($PKG) and Version.java ($CONST)"
 
       - run: ./gradlew build
 
